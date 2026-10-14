@@ -32,8 +32,14 @@ public class Client {
     String prenom;
     String email;
     String telephone;
-    int numPermis;
-    Date dateInscription;
+    public int numPermis;
+    public Date dateInscription;
     @OneToMany(mappedBy = "client")
     private List<Reservation> reservations = new ArrayList<>();
+
+    public void numPermis(String number) {
+    }
+
+    public void dateInscription(String s) {
+    }
 }

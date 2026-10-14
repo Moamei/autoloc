@@ -38,7 +38,7 @@ public class Vehicule {
     @OneToMany(mappedBy = "vehicule", cascade = CascadeType.ALL)
     private List<Maintenance> maintenances = new ArrayList<>();
 
-    // Côté propriétaire du ManyToMany -> table vehicule_equipements (nom généré par défaut)
+
     @ManyToMany
     private List<Equipement> equipements = new ArrayList<>();
 
