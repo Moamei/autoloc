@@ -6,13 +6,12 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import tn.esprit.autoloc.domain.enums.CategorieVehicule;
 import tn.esprit.autoloc.domain.enums.StatutVehicule;
-import jakarta.persistence.*;
-import lombok.*;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.*;
 
 import java.math.BigDecimal;
+
+import java.util.*;
+
+
 @Entity
 @Table(name = "vehicule")
 @Getter

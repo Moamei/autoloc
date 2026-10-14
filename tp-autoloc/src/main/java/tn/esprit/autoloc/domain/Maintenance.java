@@ -5,11 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.time.LocalDate;
-import java.util.Date;
-import tn.esprit.autoloc.domain.enums.CategorieVehicule;
-import tn.esprit.autoloc.domain.enums.StatutVehicule;
 
-import java.math.BigDecimal;
 @Entity
 @Getter
 @Setter
@@ -20,7 +16,8 @@ public class Maintenance {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     long idMaintenance;
-    LocalDate  dateDebut, dateFin;
+    LocalDate  dateDebut;
+    LocalDate   dateFin;
     String description;
     @ManyToOne
     private Vehicule vehicule;

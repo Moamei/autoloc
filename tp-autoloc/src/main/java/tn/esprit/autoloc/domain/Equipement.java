@@ -4,11 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import java.util.Date;
-import tn.esprit.autoloc.domain.enums.CategorieVehicule;
-import tn.esprit.autoloc.domain.enums.StatutVehicule;
 
-import java.math.BigDecimal;
 @Entity
 @Getter
 @Setter
@@ -18,7 +14,7 @@ import java.math.BigDecimal;
 public class Equipement {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-   int id;
+   Long id;
    String libelle;
 
 }

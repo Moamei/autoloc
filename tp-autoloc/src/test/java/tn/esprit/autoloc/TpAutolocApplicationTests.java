@@ -3,6 +3,7 @@ package tn.esprit.autoloc;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import tn.esprit.autoloc.Exception.ResourceNotFoundException;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.domain.Employe;
@@ -16,6 +17,7 @@ import tn.esprit.autoloc.domain.repository.IEquipementRepository;
 import tn.esprit.autoloc.domain.repository.IMaintenanceRepository;
 import tn.esprit.autoloc.domain.repository.IVehiculeRepository;
 import tn.esprit.autoloc.domain.enums.role;
+import tn.esprit.autoloc.domain.service.IAgenceService;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -33,6 +35,9 @@ class TpAutolocApplicationTests {
     @Autowired
     private IAgenceRepository agenceRepository;
 
+    @Autowired
+    private IAgenceService agenceService;
+
     String nom = "John";
     String ville = "New York";
     String adresse = "123 Main St";
@@ -49,6 +54,37 @@ class TpAutolocApplicationTests {
         System.out.println("Agence enregistrée : " + saved.getNom() + " - " + saved.getVille());
         assertNotNull(saved);
         assertEquals(nom, saved.getNom());
+    }
+
+    @Test
+    void testAgenceService() {
+        Agence agence = new Agence();
+        agence.setNom("Agence Service");
+        agence.setVille("Tunis");
+        agence.setAdresse("25 Rue de la Liberte");
+        agence.setTelephone("71 000 111");
+
+        Agence saved = agenceService.create(agence);
+        System.out.println("Agence enregistree : " + saved);
+        assertNotNull(saved.getIdAgence());
+
+        List<Agence> agences = agenceService.findAll();
+        System.out.println("Toutes les agences : " + agences);
+        assertTrue(agences.stream()
+                .anyMatch(item -> item.getIdAgence().equals(saved.getIdAgence())));
+
+        Agence found = agenceService.findById(saved.getIdAgence());
+        System.out.println("Agence retrouvee : " + found);
+        assertEquals(saved.getIdAgence(), found.getIdAgence());
+
+        long count = agenceService.count();
+        System.out.println("Nombre d'agences : " + count);
+        assertTrue(count > 0);
+
+        agenceService.deleteById(saved.getIdAgence());
+        assertThrows(ResourceNotFoundException.class,
+                () -> agenceService.findById(saved.getIdAgence()));
+        System.out.println("Agence supprimee : " + saved.getIdAgence());
     }
 
     @Test

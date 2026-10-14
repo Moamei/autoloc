@@ -4,13 +4,10 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import java.util.Date;
-import tn.esprit.autoloc.domain.enums.CategorieVehicule;
-import tn.esprit.autoloc.domain.enums.StatutReservation;
-import tn.esprit.autoloc.domain.enums.StatutVehicule;
+
 import tn.esprit.autoloc.domain.enums.role;
 
-import java.math.BigDecimal;
+
 @Entity
 @Getter
 @Setter
@@ -20,7 +17,7 @@ import java.math.BigDecimal;
 public class Employe {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    int id;
+    Long id;
     String nom;
     String prenom;
     private role role;

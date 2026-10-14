@@ -4,9 +4,9 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import tn.esprit.autoloc.domain.enums.CategorieVehicule;
+
 import tn.esprit.autoloc.domain.enums.StatutReservation;
-import tn.esprit.autoloc.domain.enums.StatutVehicule;
+
 
 
 @Entity
@@ -18,7 +18,7 @@ import tn.esprit.autoloc.domain.enums.StatutVehicule;
 public class Reservation {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    int id;
+    Long id;
     String dateDebut;
     String dateFin;
     @Enumerated(EnumType.STRING)

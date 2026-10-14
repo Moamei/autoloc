@@ -5,15 +5,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.util.Date;
-import tn.esprit.autoloc.domain.enums.CategorieVehicule;
-import tn.esprit.autoloc.domain.enums.StatutVehicule;
-import jakarta.persistence.*;
-import lombok.*;
-import java.math.BigDecimal;
-import java.time.LocalDate;
+
 import java.util.*;
 
-import java.math.BigDecimal;
+
 @Entity
 @Table(name = "client")
 @Getter
@@ -27,7 +22,7 @@ import java.math.BigDecimal;
 public class Client {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    int id;
+    Long id;
     String nom;
     String prenom;
     String email;
@@ -37,9 +32,4 @@ public class Client {
     @OneToMany(mappedBy = "client")
     private List<Reservation> reservations = new ArrayList<>();
 
-    public void numPermis(String number) {
-    }
-
-    public void dateInscription(String s) {
-    }
 }
