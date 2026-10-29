@@ -3,7 +3,7 @@ package tn.esprit.autoloc.domain.service.impl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import tn.esprit.autoloc.Exception.ResourceNotFoundException;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.repository.IEquipementRepository;
 import tn.esprit.autoloc.domain.service.IEquipementService;

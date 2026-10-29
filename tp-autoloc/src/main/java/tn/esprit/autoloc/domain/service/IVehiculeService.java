@@ -9,6 +9,8 @@ public interface IVehiculeService {
 
     List<Vehicule> findAll();
 
+    long count();
+
     Vehicule update(Long id, Vehicule vehicule);
 
     void deleteById(Long id);

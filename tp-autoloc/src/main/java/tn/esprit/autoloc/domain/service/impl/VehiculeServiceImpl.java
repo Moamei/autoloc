@@ -3,7 +3,7 @@ package tn.esprit.autoloc.domain.service.impl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import tn.esprit.autoloc.Exception.ResourceNotFoundException;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.domain.repository.IVehiculeRepository;
 import tn.esprit.autoloc.domain.service.IVehiculeService;
@@ -30,6 +30,11 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Override
     public List<Vehicule> findAll() {
         return vehiculeRepository.findAll();
+    }
+
+    @Override
+    public long count() {
+        return vehiculeRepository.count();
     }
 
     @Override

@@ -1,4 +1,6 @@
 package tn.esprit.autoloc.domain;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -28,9 +30,11 @@ public class Reservation {
     private Client client;
 
     @ManyToOne
+    @JsonBackReference("vehicule-reservations")
     private Vehicule vehicule;
 
     // Côté inverse : la FK est dans Contrat
     @OneToOne(mappedBy = "reservation", cascade = CascadeType.ALL)
+    @JsonManagedReference("reservation-contrat")
     private Contrat contrat;
 }

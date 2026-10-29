@@ -3,7 +3,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Contrat;
-import tn.esprit.autoloc.Exception.ResourceNotFoundException;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.domain.repository.IContratRepository;
 import tn.esprit.autoloc.domain.service.IContratService;
 
@@ -18,6 +18,7 @@ public class ContratServiceImpl implements IContratService {
             throw new IllegalArgumentException(
                     "Un nouveau contrat ne doit pas avoir d'identifiant");
         }
+        contrat.getPaiements().forEach(paiement -> paiement.setContrat(contrat));
         return contratRepository.save(contrat);
     }
 

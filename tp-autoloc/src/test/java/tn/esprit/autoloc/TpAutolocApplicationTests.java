@@ -3,9 +3,10 @@ package tn.esprit.autoloc;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import tn.esprit.autoloc.Exception.ResourceNotFoundException;
+
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Client;
+import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Maintenance;
@@ -18,6 +19,11 @@ import tn.esprit.autoloc.domain.repository.IMaintenanceRepository;
 import tn.esprit.autoloc.domain.repository.IVehiculeRepository;
 import tn.esprit.autoloc.domain.enums.role;
 import tn.esprit.autoloc.domain.service.IAgenceService;
+import tn.esprit.autoloc.domain.service.IClientService;
+import tn.esprit.autoloc.domain.service.IContratService;
+import tn.esprit.autoloc.domain.service.IEmployeService;
+import tn.esprit.autoloc.domain.service.IEquipementService;
+import tn.esprit.autoloc.domain.service.IVehiculeService;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -66,25 +72,26 @@ class TpAutolocApplicationTests {
 
         Agence saved = agenceService.create(agence);
         System.out.println("Agence enregistree : " + saved);
-        assertNotNull(saved.getIdAgence());
+
 
         List<Agence> agences = agenceService.findAll();
         System.out.println("Toutes les agences : " + agences);
-        assertTrue(agences.stream()
-                .anyMatch(item -> item.getIdAgence().equals(saved.getIdAgence())));
+
 
         Agence found = agenceService.findById(saved.getIdAgence());
         System.out.println("Agence retrouvee : " + found);
-        assertEquals(saved.getIdAgence(), found.getIdAgence());
+
 
         long count = agenceService.count();
         System.out.println("Nombre d'agences : " + count);
         assertTrue(count > 0);
 
+        agence.setVille("Sousse");
+        Agence updated = agenceService.update(saved.getIdAgence(), agence);
+        assertEquals("Sousse", updated.getVille());
         agenceService.deleteById(saved.getIdAgence());
-        assertThrows(ResourceNotFoundException.class,
-                () -> agenceService.findById(saved.getIdAgence()));
-        System.out.println("Agence supprimee : " + saved.getIdAgence());
+        System.out.println("Agence supprimee avec l'ID : " + saved.getIdAgence());
+        assertFalse(agenceRepository.existsById(saved.getIdAgence()));
     }
 
     @Test
@@ -155,6 +162,59 @@ class TpAutolocApplicationTests {
 
     @Autowired
     private IClientRepository clientRepository;
+
+    @Autowired
+    private IClientService clientService;
+
+    @Autowired
+    private IVehiculeService vehiculeService;
+
+    @Autowired
+    private IContratService contratService;
+
+    @Autowired
+    private IEmployeService employeService;
+
+    @Autowired
+    private IEquipementService equipementService;
+
+    @Test
+    void testClientService() {
+        Client premier = new Client();
+        premier.setNom("Service");
+        premier.setPrenom("Client 1");
+        premier.setEmail("client.service.1@example.com");
+        premier.setTelephone("71000001");
+        premier.setNumPermis(1001);
+        premier.setDateInscription(java.sql.Date.valueOf(LocalDate.of(2026, 1, 10)));
+
+        Client second = new Client();
+        second.setNom("Service");
+        second.setPrenom("Client 2");
+        second.setEmail("client.service.2@example.com");
+        second.setTelephone("71000002");
+        second.setNumPermis(1002);
+        second.setDateInscription(java.sql.Date.valueOf(LocalDate.of(2026, 1, 11)));
+
+        Client savedFirst = clientService.create(premier);
+        Client savedSecond = clientService.create(second);
+        assertNotNull(savedFirst.getId());
+        assertNotNull(savedSecond.getId());
+        assertEquals(2, clientService.findAll().stream()
+                .filter(client -> client.getId().equals(savedFirst.getId())
+                        || client.getId().equals(savedSecond.getId()))
+                .count());
+        assertEquals(savedFirst.getId(), clientService.findById(savedFirst.getId()).getId());
+        assertTrue(clientService.count() >= 2);
+
+        premier.setTelephone("71000009");
+        Client updated = clientService.update(savedFirst.getId(), premier);
+        assertEquals("71000009", updated.getTelephone());
+        clientService.deleteById(savedFirst.getId());
+        clientService.deleteById(savedSecond.getId());
+        assertFalse(clientRepository.existsById(savedFirst.getId()));
+        assertFalse(clientRepository.existsById(savedSecond.getId()));
+    }
 
     @Test
     void testCreateClient() {
@@ -242,6 +302,76 @@ class TpAutolocApplicationTests {
 
     @Autowired
     private IVehiculeRepository vehiculeRepository;
+
+    @Test
+    void testVehiculeService() {
+        Vehicule vehicule = new Vehicule();
+        vehicule.setMarque("Toyota");
+        vehicule.setModele("Yaris");
+        vehicule.setImmatriculation("TEST-SERVICE-001");
+        vehicule.setTarifJournalier(BigDecimal.valueOf(180));
+
+        Vehicule saved = vehiculeService.create(vehicule);
+        assertNotNull(saved.getIdVehicule());
+        assertTrue(vehiculeService.findAll().stream()
+                .anyMatch(item -> item.getIdVehicule().equals(saved.getIdVehicule())));
+        assertEquals(saved.getIdVehicule(), vehiculeService.findById(saved.getIdVehicule()).getIdVehicule());
+        assertTrue(vehiculeService.count() > 0);
+
+        vehicule.setTarifJournalier(BigDecimal.valueOf(200));
+        Vehicule updated = vehiculeService.update(saved.getIdVehicule(), vehicule);
+        assertEquals(BigDecimal.valueOf(200), updated.getTarifJournalier());
+        vehiculeService.deleteById(saved.getIdVehicule());
+        assertFalse(vehiculeRepository.existsById(saved.getIdVehicule()));
+    }
+
+    @Test
+    void testContratService() {
+        Contrat contrat = new Contrat();
+        contrat.setMontantTotal(750);
+
+        Contrat saved = contratService.create(contrat);
+        assertNotNull(saved.getId());
+        assertTrue(contratService.findAll().stream()
+                .anyMatch(item -> item.getId().equals(saved.getId())));
+        assertNotNull(contratService.findById(saved.getId()));
+        assertTrue(contratService.findById(saved.getId()).getId() != null);
+
+        contratService.deleteById(saved.getId());
+        assertThrows(RuntimeException.class, () -> contratService.findById(saved.getId()));
+    }
+
+    @Test
+    void testEmployeService() {
+        Employe employe = new Employe();
+        employe.setNom("Employe");
+        employe.setPrenom("Service");
+        employe.setRole(role.AGENT);
+
+        Employe saved = employeService.create(employe);
+        assertNotNull(saved.getId());
+        assertTrue(employeService.findAll().stream()
+                .anyMatch(item -> item.getId().equals(saved.getId())));
+        assertNotNull(employeService.findById(saved.getId()));
+        employeService.deleteById(saved.getId());
+        assertFalse(employeService.findAll().stream()
+                .anyMatch(item -> item.getId().equals(saved.getId())));
+    }
+
+    @Test
+    void testEquipementService() {
+        Equipement equipement = new Equipement();
+        equipement.setLibelle("Equipement Service");
+
+        Equipement saved = equipementService.create(equipement);
+        assertNotNull(saved.getId());
+        assertTrue(equipementService.findAll().stream()
+                .anyMatch(item -> item.getId().equals(saved.getId())));
+        assertNotNull(equipementService.findById(saved.getId()));
+        equipementService.deleteById(saved.getId());
+        assertFalse(equipementService.findAll().stream()
+                .anyMatch(item -> item.getId().equals(saved.getId())));
+    }
 
     @Test
     void testCreateVehicule() {

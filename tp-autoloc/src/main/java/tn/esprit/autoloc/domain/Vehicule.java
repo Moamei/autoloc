@@ -1,4 +1,6 @@
 package tn.esprit.autoloc.domain;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -29,14 +31,16 @@ public class Vehicule {
     private BigDecimal tarifJournalier;
     private StatutVehicule statut;
     @ManyToOne
+    @JsonBackReference("agence-vehicules")
     private Agence agence;
 
     @OneToMany(mappedBy = "vehicule")
+    @JsonManagedReference("vehicule-reservations")
     private List<Reservation> reservations = new ArrayList<>();
 
     @OneToMany(mappedBy = "vehicule", cascade = CascadeType.ALL)
+    @JsonManagedReference("vehicule-maintenances")
     private List<Maintenance> maintenances = new ArrayList<>();
-
 
     @ManyToMany
     private List<Equipement> equipements = new ArrayList<>();

@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -17,10 +18,12 @@ public class Agence {
 
 
     @OneToMany(mappedBy = "agence", cascade = CascadeType.ALL)
+    @JsonManagedReference("agence-employes")
     private List<Employe> employes = new ArrayList<>();
 
 
     @OneToMany(mappedBy = "agence", cascade = CascadeType.ALL)
+    @JsonManagedReference("agence-vehicules")
     private List<Vehicule> vehicules = new ArrayList<>();
 
 

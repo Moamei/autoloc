@@ -10,6 +10,8 @@ public interface IClientService {
 
     List<Client> findAll();
 
+    long count();
+
     Client update(Long id, Client client);
 
     void deleteById(Long id);
