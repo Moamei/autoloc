@@ -10,11 +10,11 @@ Les contrôleurs délèguent exclusivement aux interfaces de service.
 | Contrat | GET `/contrats`, GET `/contrats/{id}`, POST `/contrats`, PUT `/contrats/{id}`, DELETE `/contrats/{id}` | `IContratService` | 200, 201, 204 | 400, 404 |
 | Paiement | GET `/paiements`, GET `/paiements/{id}` | `IPaiementService` | 200 | 404, POST = 405 |
 | Agence | CRUD `/agences` | `IAgenceService` | 200, 201, 204 | 400, 404 |
-| Employe | CRUD `/employes` | `IEmployeService` | 200, 201, 204 | 400, 404 |
-| Vehicule | CRUD `/vehicules` | `IVehiculeService` | 200, 201, 204 | 400, 404 |
+| Employe | CRUD `/employes`, PUT `/{id}/agence/{agenceId}`, PUT `/{id}/agence` | `IEmployeService` | 200, 201, 204 | 400, 404 |
+| Vehicule | CRUD `/vehicules`, PUT `/{id}/agence/{agenceId}`, PUT `/{id}/agence` | `IVehiculeService` | 200, 201, 204 | 400, 404 |
 | Equipement | CRUD `/equipements` | `IEquipementService` | 200, 201, 204 | 400, 404 |
 | Client | CRUD `/clients` | `IClientService` | 200, 201, 204 | 400, 404 |
-| Reservation | CRUD `/reservations` | `IReservationService` | 200, 201, 204 | 400, 404 |
+| Reservation | CRUD `/reservations`, PUT `/{id}/confirmer`, PUT `/{id}/annuler` | `IReservationService` | 200, 201, 204 | 400, 404 |
 | Maintenance | CRUD `/maintenances` | `IMaintenanceService` | 200, 201, 204 | 400, 404 |
 
 ## B. Annotations Jackson
@@ -41,7 +41,7 @@ L'interface est disponible à `/api/swagger-ui.html` et le document JSON à
 |---|---|---|
 | Injection par attribut | Elle masque les dépendances et complique les tests. | Tous les contrôleurs utilisent un champ `final` injecté par constructeur via `@RequiredArgsConstructor`. |
 | Accès repository depuis le web | Il contournerait les règles métier du service. | Les contrôleurs dépendent uniquement des interfaces `I...Service`. |
-| Entités JPA exposées directement | Cela couple le contrat HTTP au modèle de persistance. | C'est conservé provisoirement conformément à l'atelier; les DTO sont prévus au chapitre 10. |
+| Entités JPA exposées directement | Cela couple le contrat HTTP au modèle de persistance. | Agence, Client, Contrat, Paiement, Reservation et Vehicule utilisent leurs DTO; les autres ressources conservent leurs entités. |
 
 ## E. Questions
 
@@ -53,7 +53,20 @@ L'interface est disponible à `/api/swagger-ui.html` et le document JSON à
    renvoie 204. Une ressource absente est une erreur client 404, pas une panne serveur 500.
 4. Les paiements sont créés par cascade depuis Contrat, donc leur contrôleur est en
    lecture seule. Un POST `/api/paiements` reçoit 405 Method Not Allowed.
-5. Exposer des entités révèle des champs internes et des associations JPA. La paire
-   managed/back reference est nécessaire pour Contrat-Paiement, tandis que les listes
-   inverses comme `Agence.vehicules` sont ignorées pour éviter les cycles et limiter la
-   réponse.
+5. Exposer des entités révèle des champs internes et des associations JPA. Les DTO
+   limitent les données retournées pour les ressources migrées; les références Jackson
+   restent utiles aux autres endpoints qui exposent encore des entités.
+
+## F. Ateliers 6 et 7
+
+Les réservations sont créées avec des dates ISO (`yyyy-MM-dd`). Une location de sept
+jours ou plus utilise le tarif longue durée (remise de 20 %); sinon, une période
+incluant un samedi ou un dimanche utilise le tarif week-end (remise de 10 %), et les
+autres périodes utilisent le tarif standard. Le prix estimé est calculé à partir du
+tarif journalier multiplié par le nombre de jours.
+
+Les réservations sont validées avec Bean Validation, notamment l'ordre des dates.
+Le sujet notifie les observateurs email, SMS, administrateur et statistiques lors des
+événements de confirmation et d'annulation. Les opérations d'affectation d'agence
+sont disponibles en PUT pour les véhicules et employés; désaffecter un élément déjà
+sans agence est une opération sans effet.

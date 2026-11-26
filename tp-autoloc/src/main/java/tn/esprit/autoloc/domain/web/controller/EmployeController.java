@@ -36,6 +36,20 @@ public class EmployeController {
         return employeService.update(id, employe);
     }
 
+    @PutMapping("/{id}/agence/{agenceId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Affecter un employé à une agence")
+    public void affecterAAgence(@PathVariable Long id, @PathVariable Long agenceId) {
+        employeService.affecterEmployeAAgence(id, agenceId);
+    }
+
+    @PutMapping("/{id}/agence")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Désaffecter un employé de son agence")
+    public void desaffecterDeAgence(@PathVariable Long id) {
+        employeService.desaffecterEmployeDeAgence(id);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Supprimer un employé")

@@ -4,8 +4,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.paiement;
 import tn.esprit.autoloc.domain.service.IPaiementService;
+import tn.esprit.autoloc.domain.web.dto.PaiementDTO;
 
 import java.util.List;
 
@@ -18,9 +18,9 @@ public class PaiementController {
 
     @GetMapping
     @Operation(summary = "Lister les paiements")
-    public List<paiement> findAll() { return paiementService.findAll(); }
+    public List<PaiementDTO> findAll() { return paiementService.findAll(); }
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulter un paiement")
-    public paiement findById(@PathVariable Long id) { return paiementService.findById(id); }
+    public PaiementDTO findById(@PathVariable Long id) { return paiementService.findById(id); }
 }

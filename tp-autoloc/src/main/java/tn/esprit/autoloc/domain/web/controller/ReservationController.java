@@ -5,10 +5,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.domain.service.IReservationService;
+import tn.esprit.autoloc.domain.web.dto.ReservationRequestDTO;
+import tn.esprit.autoloc.domain.web.dto.ReservationResponseDTO;
 
 import java.util.List;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/reservations")
@@ -19,23 +21,35 @@ public class ReservationController {
 
     @GetMapping
     @Operation(summary = "Lister les réservations")
-    public List<Reservation> findAll() { return reservationService.findAll(); }
+    public List<ReservationResponseDTO> findAll() { return reservationService.findAll(); }
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulter une réservation")
-    public Reservation findById(@PathVariable Long id) { return reservationService.findById(id); }
+    public ReservationResponseDTO findById(@PathVariable Long id) { return reservationService.findById(id); }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Créer une réservation")
-    public Reservation create(@RequestBody Reservation reservation) {
+    public ReservationResponseDTO create(@Valid @RequestBody ReservationRequestDTO reservation) {
         return reservationService.create(reservation);
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Modifier une réservation")
-    public Reservation update(@PathVariable Long id, @RequestBody Reservation reservation) {
+    public ReservationResponseDTO update(@PathVariable Long id, @Valid @RequestBody ReservationRequestDTO reservation) {
         return reservationService.update(id, reservation);
+    }
+
+    @PutMapping("/{id}/confirmer")
+    @Operation(summary = "Confirmer une réservation")
+    public ReservationResponseDTO confirmer(@PathVariable Long id) {
+        return reservationService.confirmer(id);
+    }
+
+    @PutMapping("/{id}/annuler")
+    @Operation(summary = "Annuler une réservation")
+    public ReservationResponseDTO annuler(@PathVariable Long id) {
+        return reservationService.annuler(id);
     }
 
     @DeleteMapping("/{id}")

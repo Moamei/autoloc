@@ -10,6 +10,7 @@ import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Maintenance;
+import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.domain.repository.IAgenceRepository;
 import tn.esprit.autoloc.domain.repository.IClientRepository;
@@ -17,6 +18,7 @@ import tn.esprit.autoloc.domain.repository.IEmployeRepository;
 import tn.esprit.autoloc.domain.repository.IEquipementRepository;
 import tn.esprit.autoloc.domain.repository.IMaintenanceRepository;
 import tn.esprit.autoloc.domain.repository.IVehiculeRepository;
+import tn.esprit.autoloc.domain.repository.IReservationRepository;
 import tn.esprit.autoloc.domain.enums.role;
 import tn.esprit.autoloc.domain.service.IAgenceService;
 import tn.esprit.autoloc.domain.service.IClientService;
@@ -24,6 +26,10 @@ import tn.esprit.autoloc.domain.service.IContratService;
 import tn.esprit.autoloc.domain.service.IEmployeService;
 import tn.esprit.autoloc.domain.service.IEquipementService;
 import tn.esprit.autoloc.domain.service.IVehiculeService;
+import tn.esprit.autoloc.domain.web.dto.AgenceDTO;
+import tn.esprit.autoloc.domain.web.dto.ClientDTO;
+import tn.esprit.autoloc.domain.web.dto.ContratDTO;
+import tn.esprit.autoloc.domain.web.dto.VehiculeDTO;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -70,15 +76,16 @@ class TpAutolocApplicationTests {
         agence.setAdresse("25 Rue de la Liberte");
         agence.setTelephone("71 000 111");
 
-        Agence saved = agenceService.create(agence);
+        AgenceDTO dto = new AgenceDTO(null, nom, ville, adresse, telephone);
+        AgenceDTO saved = agenceService.creer(dto);
         System.out.println("Agence enregistree : " + saved);
 
 
-        List<Agence> agences = agenceService.findAll();
+        List<AgenceDTO> agences = agenceService.listerToutes();
         System.out.println("Toutes les agences : " + agences);
 
 
-        Agence found = agenceService.findById(saved.getIdAgence());
+        AgenceDTO found = agenceService.obtenirParId(saved.getId());
         System.out.println("Agence retrouvee : " + found);
 
 
@@ -87,11 +94,12 @@ class TpAutolocApplicationTests {
         assertTrue(count > 0);
 
         agence.setVille("Sousse");
-        Agence updated = agenceService.update(saved.getIdAgence(), agence);
+        dto.setVille("Sousse");
+        AgenceDTO updated = agenceService.modifier(saved.getId(), dto);
         assertEquals("Sousse", updated.getVille());
-        agenceService.deleteById(saved.getIdAgence());
-        System.out.println("Agence supprimee avec l'ID : " + saved.getIdAgence());
-        assertFalse(agenceRepository.existsById(saved.getIdAgence()));
+        agenceService.deleteById(saved.getId());
+        System.out.println("Agence supprimee avec l'ID : " + saved.getId());
+        assertFalse(agenceRepository.existsById(saved.getId()));
     }
 
     @Test
@@ -180,24 +188,15 @@ class TpAutolocApplicationTests {
 
     @Test
     void testClientService() {
-        Client premier = new Client();
-        premier.setNom("Service");
-        premier.setPrenom("Client 1");
-        premier.setEmail("client.service.1@example.com");
-        premier.setTelephone("71000001");
-        premier.setNumPermis(1001);
-        premier.setDateInscription(java.sql.Date.valueOf(LocalDate.of(2026, 1, 10)));
+        ClientDTO premier = new ClientDTO(null, "Service", "Client 1",
+                "client.service.1@example.com", "71000001", 1001,
+                java.sql.Date.valueOf(LocalDate.of(2026, 1, 10)));
+        ClientDTO second = new ClientDTO(null, "Service", "Client 2",
+                "client.service.2@example.com", "71000002", 1002,
+                java.sql.Date.valueOf(LocalDate.of(2026, 1, 11)));
 
-        Client second = new Client();
-        second.setNom("Service");
-        second.setPrenom("Client 2");
-        second.setEmail("client.service.2@example.com");
-        second.setTelephone("71000002");
-        second.setNumPermis(1002);
-        second.setDateInscription(java.sql.Date.valueOf(LocalDate.of(2026, 1, 11)));
-
-        Client savedFirst = clientService.create(premier);
-        Client savedSecond = clientService.create(second);
+        ClientDTO savedFirst = clientService.create(premier);
+        ClientDTO savedSecond = clientService.create(second);
         assertNotNull(savedFirst.getId());
         assertNotNull(savedSecond.getId());
         assertEquals(2, clientService.findAll().stream()
@@ -208,7 +207,7 @@ class TpAutolocApplicationTests {
         assertTrue(clientService.count() >= 2);
 
         premier.setTelephone("71000009");
-        Client updated = clientService.update(savedFirst.getId(), premier);
+        ClientDTO updated = clientService.update(savedFirst.getId(), premier);
         assertEquals("71000009", updated.getTelephone());
         clientService.deleteById(savedFirst.getId());
         clientService.deleteById(savedSecond.getId());
@@ -303,34 +302,33 @@ class TpAutolocApplicationTests {
     @Autowired
     private IVehiculeRepository vehiculeRepository;
 
+    @Autowired
+    private IReservationRepository reservationRepository;
+
     @Test
     void testVehiculeService() {
-        Vehicule vehicule = new Vehicule();
-        vehicule.setMarque("Toyota");
-        vehicule.setModele("Yaris");
-        vehicule.setImmatriculation("TEST-SERVICE-001");
-        vehicule.setTarifJournalier(BigDecimal.valueOf(180));
+        VehiculeDTO vehicule = new VehiculeDTO(null, "TEST-SERVICE-001", "Toyota",
+                "Yaris", null, BigDecimal.valueOf(180), null, null);
 
-        Vehicule saved = vehiculeService.create(vehicule);
-        assertNotNull(saved.getIdVehicule());
+        VehiculeDTO saved = vehiculeService.create(vehicule);
+        assertNotNull(saved.getId());
         assertTrue(vehiculeService.findAll().stream()
-                .anyMatch(item -> item.getIdVehicule().equals(saved.getIdVehicule())));
-        assertEquals(saved.getIdVehicule(), vehiculeService.findById(saved.getIdVehicule()).getIdVehicule());
+                .anyMatch(item -> item.getId().equals(saved.getId())));
+        assertEquals(saved.getId(), vehiculeService.findById(saved.getId()).getId());
         assertTrue(vehiculeService.count() > 0);
 
         vehicule.setTarifJournalier(BigDecimal.valueOf(200));
-        Vehicule updated = vehiculeService.update(saved.getIdVehicule(), vehicule);
+        VehiculeDTO updated = vehiculeService.update(saved.getId(), vehicule);
         assertEquals(BigDecimal.valueOf(200), updated.getTarifJournalier());
-        vehiculeService.deleteById(saved.getIdVehicule());
-        assertFalse(vehiculeRepository.existsById(saved.getIdVehicule()));
+        vehiculeService.deleteById(saved.getId());
+        assertFalse(vehiculeRepository.existsById(saved.getId()));
     }
 
     @Test
     void testContratService() {
-        Contrat contrat = new Contrat();
-        contrat.setMontantTotal(750);
-
-        Contrat saved = contratService.create(contrat);
+        Reservation reservation = reservationRepository.save(new Reservation());
+        ContratDTO contrat = new ContratDTO(null, null, 750, false, reservation.getId());
+        ContratDTO saved = contratService.create(contrat);
         assertNotNull(saved.getId());
         assertTrue(contratService.findAll().stream()
                 .anyMatch(item -> item.getId().equals(saved.getId())));
@@ -339,6 +337,7 @@ class TpAutolocApplicationTests {
 
         contratService.deleteById(saved.getId());
         assertThrows(RuntimeException.class, () -> contratService.findById(saved.getId()));
+        reservationRepository.deleteById(reservation.getId());
     }
 
     @Test

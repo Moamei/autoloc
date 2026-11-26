@@ -1,18 +1,19 @@
 package tn.esprit.autoloc.domain.service;
 
+import tn.esprit.autoloc.domain.web.dto.AgenceDTO;
+
 import java.util.List;
-import tn.esprit.autoloc.domain.Agence;
 
 public interface IAgenceService {
-    Agence create(Agence agence);
+    AgenceDTO creer(AgenceDTO agence);
 
-    Agence findById(Long id);
+    AgenceDTO obtenirParId(Long id);
 
-    List<Agence> findAll();
+    List<AgenceDTO> listerToutes();
+
+    AgenceDTO modifier(Long id, AgenceDTO agence);
 
     long count();
-
-    Agence update(Long id, Agence agence);
 
     void deleteById(Long id);
 }

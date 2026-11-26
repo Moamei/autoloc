@@ -5,10 +5,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.service.IAgenceService;
+import tn.esprit.autoloc.domain.web.dto.AgenceDTO;
 
 import java.util.List;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/agences")
@@ -19,27 +20,27 @@ public class AgenceController {
 
     @GetMapping
     @Operation(summary = "Lister les agences")
-    public List<Agence> findAll() {
-        return agenceService.findAll();
+    public List<AgenceDTO> findAll() {
+        return agenceService.listerToutes();
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulter une agence")
-    public Agence findById(@PathVariable Long id) {
-        return agenceService.findById(id);
+    public AgenceDTO findById(@PathVariable Long id) {
+        return agenceService.obtenirParId(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Créer une agence")
-    public Agence create(@RequestBody Agence agence) {
-        return agenceService.create(agence);
+    public AgenceDTO create(@Valid @RequestBody AgenceDTO agence) {
+        return agenceService.creer(agence);
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Modifier une agence")
-    public Agence update(@PathVariable Long id, @RequestBody Agence agence) {
-        return agenceService.update(id, agence);
+    public AgenceDTO update(@PathVariable Long id, @Valid @RequestBody AgenceDTO agence) {
+        return agenceService.modifier(id, agence);
     }
 
     @DeleteMapping("/{id}")

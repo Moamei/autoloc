@@ -5,10 +5,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.domain.service.IClientService;
+import tn.esprit.autoloc.domain.web.dto.ClientDTO;
 
 import java.util.List;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/clients")
@@ -19,20 +20,20 @@ public class ClientController {
 
     @GetMapping
     @Operation(summary = "Lister les clients")
-    public List<Client> findAll() { return clientService.findAll(); }
+    public List<ClientDTO> findAll() { return clientService.findAll(); }
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulter un client")
-    public Client findById(@PathVariable Long id) { return clientService.findById(id); }
+    public ClientDTO findById(@PathVariable Long id) { return clientService.findById(id); }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Créer un client")
-    public Client create(@RequestBody Client client) { return clientService.create(client); }
+    public ClientDTO create(@Valid @RequestBody ClientDTO client) { return clientService.create(client); }
 
     @PutMapping("/{id}")
     @Operation(summary = "Modifier un client")
-    public Client update(@PathVariable Long id, @RequestBody Client client) {
+    public ClientDTO update(@PathVariable Long id, @Valid @RequestBody ClientDTO client) {
         return clientService.update(id, client);
     }
 

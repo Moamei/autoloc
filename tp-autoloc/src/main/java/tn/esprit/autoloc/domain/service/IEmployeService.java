@@ -13,4 +13,7 @@ public interface IEmployeService {
 
     void deleteById(Long id);
 
+    void affecterEmployeAAgence(Long employeId, Long agenceId);
+
+    void desaffecterEmployeDeAgence(Long employeId);
 }

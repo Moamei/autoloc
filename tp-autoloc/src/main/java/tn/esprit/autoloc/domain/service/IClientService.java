@@ -1,18 +1,19 @@
 package tn.esprit.autoloc.domain.service;
 
+import tn.esprit.autoloc.domain.web.dto.ClientDTO;
+
 import java.util.List;
-import tn.esprit.autoloc.domain.Client;
 
 public interface IClientService {
-    Client create(Client client);
+    ClientDTO create(ClientDTO client);
 
-    Client findById(Long id);
+    ClientDTO findById(Long id);
 
-    List<Client> findAll();
+    List<ClientDTO> findAll();
 
     long count();
 
-    Client update(Long id, Client client);
+    ClientDTO update(Long id, ClientDTO client);
 
     void deleteById(Long id);
 }
